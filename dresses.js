@@ -18,6 +18,7 @@ const DRESSES = [
     ['sanju_dress',                'Blush Corset Gown'],
     ['G_pink_floral_saree',        'Pink Floral Saree'],
     ['G_pink_net_saree',           'Pink Net Saree'],
+    ['saree_black_netted',         'Black-Netted Saree'],
     ['G_pink_dress',               'Pink Dress'],
     ['First_dress_refit',          'First Dress'],
     ['G_pink',                     'Pink Tiered Gown'],
@@ -37,6 +38,7 @@ const DRESSES = [
     ['G_clothe11_pink',            'Ruffle Sleeve Set – Pink'],
     ['G_clothe12',                 'Red Slip Dress'],
     ['G_coral_coat_set',           'Coral Coat & Floral Dress'],
+    ['G_black_net_saree',          'Black Floral Saree'],
 ];
 
 // file name  →  [name, role]
