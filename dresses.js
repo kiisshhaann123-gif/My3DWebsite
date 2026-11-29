@@ -23,7 +23,7 @@ const DRESSES = [
     ['First_dress_refit',          'First Dress'],
     ['G_pink',                     'Pink Tiered Gown'],
     ['G_soft_pink',                'Soft Pink Gown'],
-    ['G_lavender',                 'Lavender Gown'],
+    ['G_lavender',                 'White Gown'],
     ['G_teal_colored',             'Teal Gown'],
     ['G_Olive_full',               'Olive Gown'],
     ['G_clothe_Olive',             'Olive Ruffle Gown'],
