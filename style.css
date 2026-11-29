@@ -1517,6 +1517,15 @@ body {
     gap: 12px;
 }
 
+.asset-credit {
+    max-width: 900px;
+    margin: 18px auto 0;
+    text-align: center;
+    color: #6b7385;
+    font-size: 13px;
+}
+.asset-credit a { color: inherit; text-decoration: underline; }
+
 .asset-thumb {
     aspect-ratio: 4 / 5;
     padding: 4px;

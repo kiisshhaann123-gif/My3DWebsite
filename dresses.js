@@ -17,6 +17,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const DRESSES = [
     ['sanju_dress',                'Blush Corset Gown'],
     ['G_pink_floral_saree',        'Pink Floral Saree'],
+    ['G_pink_net_saree',           'Pink Net Saree'],
     ['G_pink_dress',               'Pink Dress'],
     ['First_dress_refit',          'First Dress'],
     ['G_pink',                     'Pink Tiered Gown'],
