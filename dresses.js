@@ -15,6 +15,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // file name (without .glb)  →  name shown on the page
 const DRESSES = [
+    ['Rose_Black_Dress',           'Rose Black Dress'],
     ['Trench_coat',                'Tan Trench Coat'],
     ['sanju_dress',                'Blush Corset Gown'],
     ['G_pink_floral_saree',        'Pink Floral Saree'],
