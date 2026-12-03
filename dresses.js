@@ -15,6 +15,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // file name (without .glb)  →  name shown on the page
 const DRESSES = [
+    ['ruffled_skirt',              'Holographic Ruffle Gown'],
     ['Rose_Black_Dress',           'Rose Black Dress'],
     ['Trench_coat',                'Tan Trench Coat'],
     ['sanju_dress',                'Blush Corset Gown'],
@@ -198,7 +199,15 @@ class AssetViewer {
         const n = this.items.length;
         this.show(((this.index ?? 0) + dir + n) % n);   // loops round at the ends
         const t = this.thumbsEl.children[this.index];
-        if (t) t.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+        // scroll ONLY the thumbnail strip to the picked dress (scrollIntoView also moved the whole page)
+        if (t) {
+            const box = this.thumbsEl, br = box.getBoundingClientRect(), tr = t.getBoundingClientRect();
+            box.scrollTo({
+                left: box.scrollLeft + (tr.left - br.left) - (box.clientWidth - tr.width) / 2,
+                top:  box.scrollTop  + (tr.top  - br.top)  - (box.clientHeight - tr.height) / 2,
+                behavior: 'smooth',
+            });
+        }
     }
 
     // called whenever this window becomes visible
@@ -214,7 +223,7 @@ class AssetViewer {
         r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         r.outputColorSpace = THREE.SRGBColorSpace;
         r.toneMapping = THREE.ACESFilmicToneMapping;   // same as Little Dino
-        r.toneMappingExposure = 0.8;
+        r.toneMappingExposure = this.kind === 'dress' ? 1.05 : 0.8;   // dresses a little brighter
         this.viewerEl.prepend(r.domElement);
 
         this.scene = new THREE.Scene();
@@ -226,8 +235,9 @@ class AssetViewer {
             const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
             this.scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
         });
-        this.scene.add(new THREE.HemisphereLight('#fff4e6', '#d9b896', 0.3));
-        const key = new THREE.DirectionalLight('#ffffff', 0.7);
+        const bright = this.kind === 'dress';
+        this.scene.add(new THREE.HemisphereLight('#fff4e6', '#d9b896', bright ? 0.5 : 0.3));
+        const key = new THREE.DirectionalLight('#ffffff', bright ? 1.0 : 0.7);
         key.position.set(1.5, 3, 2.5);
         this.scene.add(key);
 
@@ -422,20 +432,48 @@ class AssetViewer {
 
     // Dresses with sheer parts are drawn in two passes: solid cloth first (writes depth,
     // so nothing shows through), then the sheer parts blended softly on top.
+    // Holographic / satin fabrics: Style3D's shimmer can't travel inside a .glb, so the dress
+    // carries a 'look' (written in Blender on each material) and it is rebuilt here as a
+    // three.js physical material: iridescence (rainbow film), sheen (satin glow), clearcoat...
+    upgradeLook(o) {
+        const m = o.material, raw = m.userData && m.userData.look;
+        if (!raw) return;
+        let L; try { L = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return; }
+        const p = new THREE.MeshPhysicalMaterial();
+        for (const k of ['name', 'map', 'normalMap', 'aoMap', 'roughnessMap', 'metalnessMap', 'alphaMap',
+                         'transparent', 'opacity', 'alphaTest', 'depthWrite', 'side', 'vertexColors']) {
+            if (m[k] !== undefined && m[k] !== null) p[k] = m[k];
+        }
+        if (L.color) p.color.set(L.color);
+        for (const k of ['metalness', 'roughness', 'iridescence', 'iridescenceIOR', 'clearcoat', 'clearcoatRoughness',
+                         'sheen', 'sheenRoughness', 'anisotropy', 'envMapIntensity']) {
+            if (L[k] !== undefined) p[k] = L[k];
+        }
+        if (L.iridescenceThicknessRange) p.iridescenceThicknessRange = L.iridescenceThicknessRange;
+        if (L.sheenColor) p.sheenColor.set(L.sheenColor);
+        o.material = p;
+        m.dispose();
+    }
+
     prepareDress(root) {
         const copies = [];
         root.traverse((o) => {
             if (!o.isMesh) return;
+            this.upgradeLook(o);
             const m = o.material;
             m.side = THREE.DoubleSide;
             if (m.map) m.map.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
             if (!m.transparent) return;
             m.transparent = false; m.depthWrite = true; m.alphaTest = 0.95;
-            const sm = m.clone();
-            sm.transparent = true; sm.depthWrite = false; sm.alphaTest = 0.01;
-            const copy = new THREE.Mesh(o.geometry, sm);
-            copy.renderOrder = 1;
-            copies.push([o, copy]);
+            // see-through layers: draw the INSIDE faces first, then the OUTSIDE faces on top,
+            // so the drawing order can't flip while the dress turns (that made sarees flicker)
+            for (const [side, order] of [[THREE.BackSide, 1], [THREE.FrontSide, 2]]) {
+                const sm = m.clone();
+                sm.transparent = true; sm.depthWrite = false; sm.alphaTest = 0.01; sm.side = side;
+                const copy = new THREE.Mesh(o.geometry, sm);
+                copy.renderOrder = order;
+                copies.push([o, copy]);
+            }
         });
         copies.forEach(([o, copy]) => o.add(copy));
     }
