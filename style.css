@@ -1697,3 +1697,13 @@ html.no-webgl #hero-3d, html.no-webgl #dino-companion canvas { display: none; }
     cursor: pointer;
     pointer-events: auto;
 }
+
+/* time-lapse titles */
+.video-title {
+    margin: 0;
+    padding: 10px 14px 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
+    color: #333;
+}
